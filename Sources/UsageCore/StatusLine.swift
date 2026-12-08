@@ -53,9 +53,10 @@ public enum StatusLine {
 }
 
 public enum Format {
-    /// Whole percent, rounding halves to even like the Python version.
+    /// Whole percent, to the nearest, halves up: 12.5 is 13, as people
+    /// expect. (Halves to even made 12.5 read 12, which looked like floor.)
     public static func percent(_ value: Double) -> String {
-        String(Int(value.rounded(.toNearestOrEven)))
+        String(Int(value.rounded(.toNearestOrAwayFromZero)))
     }
 
     /// "3d 4h", "2h 05m", "12m".

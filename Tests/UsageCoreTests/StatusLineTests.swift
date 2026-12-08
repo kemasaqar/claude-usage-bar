@@ -95,8 +95,14 @@ final class StatusLineTests: TempTestCase {
         XCTAssertEqual(Format.duration(12 * 60 + 30), "12m")
         XCTAssertEqual(Format.duration(-5), "0m")
         XCTAssertEqual(Format.compactDuration(2 * 3600 + 14 * 60), "2h14m")
+        // Nearest whole percent, halves up (not to even, not floor).
         XCTAssertEqual(Format.percent(23.5), "24")
-        XCTAssertEqual(Format.percent(22.5), "22")
+        XCTAssertEqual(Format.percent(22.5), "23")
+        XCTAssertEqual(Format.percent(12.5), "13")
+        XCTAssertEqual(Format.percent(40.4), "40")
+        XCTAssertEqual(Format.percent(39.6), "40")
+        XCTAssertEqual(Format.percent(0.4), "0")
+        XCTAssertEqual(Format.percent(99.5), "100")
         let utc = TimeZone(identifier: "UTC")!
         XCTAssertEqual(Format.clock(3600 * 16.5, now: 3600 * 14, timeZone: utc), "16:30")
         XCTAssertEqual(Format.clock(86400 * 4 + 9 * 3600, now: 0, timeZone: utc), "Mon 09:00")
