@@ -76,6 +76,22 @@ final class AutoCheckTests: TempTestCase {
         XCTAssertEqual(cached()[.fiveHour]?.usedPercentage, 10)
     }
 
+    func testErrorsAreReadableNotJSON() {
+        // What claude 2.1 prints when signed out, shortened.
+        let signedOut = """
+        {"type":"system","subtype":"init"}
+        {"type":"assistant","error":"authentication_failed"}
+        {"duration_api_ms":0,"type":"result","is_error":true,"result":"Failed to authenticate: OAuth session expired"}
+        """
+        XCTAssertEqual(AutoCheck.errorMessage(stdout: signedOut, stderr: ""), AutoCheck.signedOutMessage)
+        // Any other error: its own text, even with a warning on stderr.
+        let other = #"{"type":"result","is_error":true,"result":"Service overloaded"}"#
+        XCTAssertEqual(AutoCheck.errorMessage(stdout: other, stderr: "a warning"), "Service overloaded")
+        // Never raw JSON.
+        XCTAssertNil(AutoCheck.errorMessage(stdout: #"{"type":"result","is_error":false,"result":"ok"}"#, stderr: ""))
+        XCTAssertEqual(AutoCheck.errorMessage(stdout: "", stderr: "first\nInvalid API key\n"), "Invalid API key")
+    }
+
     func testReplyWithoutRateLimitEventIsAFailure() throws {
         try fakeClaude("noevent")
         try cacheAt(checked: now - 3600)

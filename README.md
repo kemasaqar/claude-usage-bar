@@ -121,6 +121,8 @@ Command-line modes: `ClaudeUsageBar statusline`, `probe --auto|--now|--pause|--r
 
 ## When it breaks
 
+**"Claude Code is signed out on this Mac"** in the menu, for example after moving to a new Mac: run `claude auth login` in Terminal, then **Check now**. Being signed in to the Claude desktop app isn't enough; auto-check runs the `claude` command, which has its own sign-in.
+
 All field parsing lives in `Window.init(json:)` in `Sources/UsageCore/Usage.swift`. If Claude Code renames a field, fix it there. To see what Claude Code is sending, temporarily change your `statusLine` command to `tee /tmp/statusline-input.json | <the current command>`.
 
 ## Development

@@ -171,9 +171,26 @@ public enum AutoCheck {
             rateLimits.merge(windows(fromEvent: event["rate_limit_info"] as? [String: Any] ?? [:])) { $1 }
         }
         if !rateLimits.isEmpty { return rateLimits }
-        let detail = (result.stderr.isEmpty ? result.stdout : result.stderr)
-            .split(separator: "\n").last.map { String($0.prefix(200)) }
-        throw CheckError(detail ?? "no rate_limit_event (exit \(result.status))")
+        throw CheckError(errorMessage(stdout: result.stdout, stderr: result.stderr)
+            ?? "no rate_limit_event (exit \(result.status))")
+    }
+
+    static let signedOutMessage = "Claude Code is signed out on this Mac. In Terminal, run: claude auth login"
+
+    /// Why claude gave no reading, for the menu. claude reports most errors
+    /// as JSON events on stdout, with the text in the last one's `result`;
+    /// otherwise it's the last line that isn't JSON.
+    static func errorMessage(stdout: String, stderr: String) -> String? {
+        var message: String?
+        for line in stdout.split(separator: "\n") {
+            guard let event = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any]
+            else { continue }
+            if event["error"] as? String == "authentication_failed" { return signedOutMessage }
+            if event["type"] as? String == "result", event["is_error"] as? Bool == true,
+               let text = event["result"] as? String, !text.isEmpty { message = text }
+        }
+        let plain = (stderr.isEmpty ? stdout : stderr).split(separator: "\n").last { !$0.hasPrefix("{") }
+        return (message ?? plain.map(String.init)).map { String($0.prefix(200)) }
     }
 
     /// `rate_limit_info.unifiedWindows` to the status line's `rate_limits`
